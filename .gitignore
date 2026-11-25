@@ -1,0 +1,24 @@
+# .NET / Visual Studio
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.userosscdn
+*.suo
+*.sln.docstates
+.vs/
+*.nupkg
+*.snupkg
+TestResults/
+coverage/
+
+# Environment & Secrets
+.env
+*.local.json
+appsettings.Development.json
+
+# Node / React frontend
+web/node_modules/
+web/dist/
+web/.env.local
