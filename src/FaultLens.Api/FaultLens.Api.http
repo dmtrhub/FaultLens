@@ -1,0 +1,11 @@
+@FaultLens.Api_HostAddress = http://localhost:5149
+
+GET {{FaultLens.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{FaultLens.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

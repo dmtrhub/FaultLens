@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FaultLens.Api/FaultLens.Api.csproj" />
+    <Project Path="src/FaultLens.Application/FaultLens.Application.csproj" />
+    <Project Path="src/FaultLens.Domain/FaultLens.Domain.csproj" />
+    <Project Path="src/FaultLens.Infrastructure/FaultLens.Infrastructure.csproj" />
+    <Project Path="src/FaultLens.Worker/FaultLens.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FaultLens.IntegrationTests/FaultLens.IntegrationTests.csproj" />
+    <Project Path="tests/FaultLens.UnitTests/FaultLens.UnitTests.csproj" />
+  </Folder>
+</Solution>
