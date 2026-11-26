@@ -3,6 +3,8 @@
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+!src/FaultLens.Application/Logs/
+!src/FaultLens.Application/Logs/**
 *.user
 *.userosscdn
 *.suo

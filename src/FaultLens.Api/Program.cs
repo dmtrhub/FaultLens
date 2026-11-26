@@ -1,6 +1,9 @@
+using FaultLens.Api.Endpoints;
 using FaultLens.Api.ExceptionHandling;
 using FaultLens.Api.Middleware;
+using FaultLens.Application.Logs;
 using FaultLens.Infrastructure.DependencyInjection;
+using FluentValidation;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -23,19 +26,21 @@ try
     builder.Services.AddProblemDetails();
     builder.Services.AddOpenApi();
     builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddValidatorsFromAssemblyContaining<IngestLogCommandValidator>();
 
     var app = builder.Build();
 
     app.UseMiddleware<CorrelationIdMiddleware>();
     app.UseExceptionHandler();
 
-    if (app.Environment.IsDevelopment())
+    if (!app.Environment.IsDevelopment())
     {
-        app.MapOpenApi();
+        app.UseHttpsRedirection();
     }
 
-    app.UseHttpsRedirection();
+    app.MapOpenApi();
     app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
+    app.MapLogsEndpoints();
 
     await app.RunAsync();
 }
