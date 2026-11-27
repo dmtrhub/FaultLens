@@ -13,7 +13,8 @@ public sealed class RunbookEntryConfiguration : IEntityTypeConfiguration<Runbook
         builder.Property(entry => entry.Title).HasMaxLength(300).IsRequired();
         builder.Property(entry => entry.Symptoms).IsRequired();
         builder.Property(entry => entry.ResolutionSteps).IsRequired();
-        builder.Property(entry => entry.Embedding).HasColumnType("vector(1536)");
+        builder.Property(entry => entry.Embedding).HasColumnType("vector(768)");
         builder.HasIndex(entry => entry.Title);
     }
 }
+ 

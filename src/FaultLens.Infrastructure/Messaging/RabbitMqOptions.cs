@@ -10,4 +10,8 @@ public sealed class RabbitMqOptions
     public string Password { get; init; } = "guest";
     public string VirtualHost { get; init; } = "/";
     public string QueueName { get; init; } = "faultlens.logs.ingest";
+    public string DeadLetterExchangeName { get; init; } = "faultlens.logs.dlx";
+    public string DeadLetterQueueName { get; init; } = "faultlens.logs.ingest.dlq";
+    public string DeadLetterRoutingKey { get; init; } = "faultlens.logs.ingest.dlq";
+    public int MaxRetries { get; init; } = 3;
 }

@@ -1,5 +1,4 @@
-﻿using System.Text;
-using System.Text.Json;
+﻿using System.Text.Json;
 using FaultLens.Application.Abstractions.Messaging;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
@@ -63,12 +62,39 @@ public sealed class RabbitMqLogPublisher : ILogMessagePublisher, IAsyncDisposabl
             _connection = await factory.CreateConnectionAsync(cancellationToken);
             _channel = await _connection.CreateChannelAsync(cancellationToken: cancellationToken);
 
+            await _channel.ExchangeDeclareAsync(
+                exchange: _options.DeadLetterExchangeName,
+                type: ExchangeType.Direct,
+                durable: true,
+                autoDelete: false,
+                cancellationToken: cancellationToken);
+
+            await _channel.QueueDeclareAsync(
+                queue: _options.DeadLetterQueueName,
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
+                arguments: null,
+                cancellationToken: cancellationToken);
+
+            await _channel.QueueBindAsync(
+                queue: _options.DeadLetterQueueName,
+                exchange: _options.DeadLetterExchangeName,
+                routingKey: _options.DeadLetterRoutingKey,
+                cancellationToken: cancellationToken);
+
+            var queueArguments = new Dictionary<string, object?>
+            {
+                ["x-dead-letter-exchange"] = _options.DeadLetterExchangeName,
+                ["x-dead-letter-routing-key"] = _options.DeadLetterRoutingKey
+            };
+
             await _channel.QueueDeclareAsync(
                 queue: _options.QueueName,
                 durable: true,
                 exclusive: false,
                 autoDelete: false,
-                arguments: null,
+                arguments: queueArguments,
                 cancellationToken: cancellationToken);
         }
         finally
