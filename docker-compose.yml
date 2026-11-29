@@ -58,6 +58,61 @@ services:
     volumes:
       - faultlens_seq_data:/data
 
+  api:
+    build:
+      context: .
+      dockerfile: src/FaultLens.Api/Dockerfile
+    container_name: faultlens-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:-faultlens_db};Username=${POSTGRES_USER:-faultlens_user};Password=${POSTGRES_PASSWORD:-local_dev_password_123}
+      POSTGRES_CONNECTION_STRING: Host=postgres;Port=5432;Database=${POSTGRES_DB:-faultlens_db};Username=${POSTGRES_USER:-faultlens_user};Password=${POSTGRES_PASSWORD:-local_dev_password_123}
+      ConnectionStrings__Redis: redis:6379
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: "5672"
+      RabbitMq__UserName: ${RABBITMQ_DEFAULT_USER:-faultlens_mq}
+      RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS:-local_mq_password_123}
+      RabbitMq__VirtualHost: /
+      Serilog__SeqServerUrl: http://seq:80
+      SEQ_SERVER_URL: http://seq:80
+      OpenAi__BaseUrl: http://host.docker.internal:11434/v1
+    ports:
+      - "${API_PORT:-5080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: src/FaultLens.Worker/Dockerfile
+    container_name: faultlens-worker
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:-faultlens_db};Username=${POSTGRES_USER:-faultlens_user};Password=${POSTGRES_PASSWORD:-local_dev_password_123}
+      POSTGRES_CONNECTION_STRING: Host=postgres;Port=5432;Database=${POSTGRES_DB:-faultlens_db};Username=${POSTGRES_USER:-faultlens_user};Password=${POSTGRES_PASSWORD:-local_dev_password_123}
+      ConnectionStrings__Redis: redis:6379
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: "5672"
+      RabbitMq__UserName: ${RABBITMQ_DEFAULT_USER:-faultlens_mq}
+      RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS:-local_mq_password_123}
+      RabbitMq__VirtualHost: /
+      Serilog__SeqServerUrl: http://seq:80
+      SEQ_SERVER_URL: http://seq:80
+      OpenAi__BaseUrl: http://host.docker.internal:11434/v1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
 volumes:
   faultlens_postgres_data:
   faultlens_redis_data:
